@@ -31,3 +31,9 @@
 **Context:** Match the org's other open-source .NET library (warp).
 **Decision:** Publish on a GitHub release via `release.yml`, `production` environment, OIDC login; MIT license.
 **Evidence:** `.github/workflows/release.yml`; `LICENSE`
+
+## 2026-12-01 — Move to EF Core 11 and `net11.0`
+
+**Context:** EF Core 11 and Npgsql.EntityFrameworkCore.PostgreSQL 11 are GA and only target `net11.0`, so one package cannot serve both EF majors.
+**Decision:** Packages move to 11.x on EF Core 11 / `net11.0`; the release workflow rejects non-11.x tags. Floors are EF Design and Relational 11.0.0 and Npgsql 11.0.0 (no audit warnings). 10.x for EF Core 10 is maintained from a branch cut before this change. `migrations remove --offline` skips the database check and revert; all other refusals stay.
+**Evidence:** `Directory.Packages.props`; `.github/workflows/release.yml`; `DotnetEfTests.MigrationsRemove_WhenOffline_ThenRestoresRepositoryWithoutConnecting`

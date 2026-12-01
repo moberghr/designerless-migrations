@@ -23,7 +23,7 @@ paths:
 - Actions are pinned to major versions matching warp (`actions/checkout@v7`, `actions/setup-dotnet@v5`) on `ubuntu-24.04`.
 
 ## §7.2 Versions
-- [ENFORCED] A release takes its version from the release tag (`v` prefix optional) and rejects anything that is not `10.x`; `<Version>` in `Directory.Build.props` is only the local default.
+- [ENFORCED] A release takes its version from the release tag (`v` prefix optional) and rejects anything that is not `11.x`; `<Version>` in `Directory.Build.props` is only the local default.
 - [ENFORCED] Pin exact package versions in `Directory.Packages.props` (central package management); never a wildcard or floating range.
 - `NuGetAuditMode=all` with `TreatWarningsAsErrors` turns a vulnerable transitive package into a restore failure; fix it by raising the floor (with approval, §0.2), never by suppressing NU190x.
 

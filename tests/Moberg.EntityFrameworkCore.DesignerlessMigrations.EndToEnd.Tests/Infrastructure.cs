@@ -18,7 +18,7 @@ public sealed class EndToEndFixture : IAsyncLifetime
     public string FeedDirectory => Path.Combine(WorkRoot, "feed");
 
     // Unique per run, so the NuGet global cache never serves a package packed by an earlier run.
-    public string PackageVersion { get; } = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"10.0.0-e2e.{DateTime.UtcNow:yyyyMMddHHmmss}.{Random.Shared.Next(1000, 9999)}");
+    public string PackageVersion { get; } = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"11.0.0-e2e.{DateTime.UtcNow:yyyyMMddHHmmss}.{Random.Shared.Next(1000, 9999)}");
 
     /// <summary>A connection string to a new, empty database on the shared container.</summary>
     public string NewDatabase() =>

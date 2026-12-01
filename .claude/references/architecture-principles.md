@@ -15,7 +15,7 @@
 
 ## 1. System Overview
 - [EXTRACTED] Two NuGet packages that make EF Core migrations single-file (no `.Designer.cs`). Evidence: `README.md`, `src/` (2 projects).
-- [EXTRACTED] Stack: `net10.0`, EF Core 10, Npgsql.EntityFrameworkCore.PostgreSQL 10. Evidence: `Directory.Build.props` (`TargetFramework`), `Directory.Packages.props`.
+- [EXTRACTED] Stack: `net11.0`, EF Core 11, Npgsql.EntityFrameworkCore.PostgreSQL 11. Evidence: `Directory.Build.props` (`TargetFramework`), `Directory.Packages.props`.
 - [EXTRACTED] Solution `DesignerlessMigrations.slnx`: `src/` (2 packages), `tests/` (3 test projects + 1 fixture library). `samples/` (consumer app + tests) and `tools/` (converter) sit outside the solution. Evidence: `DesignerlessMigrations.slnx`.
 - [EXTRACTED] Key dependencies: `Microsoft.EntityFrameworkCore.Design` (scaffolder base class), `Microsoft.EntityFrameworkCore.Relational`, `Npgsql.EntityFrameworkCore.PostgreSQL` (SQL generator base class). Evidence: `src/Moberg.EntityFrameworkCore.DesignerlessMigrations/Moberg.EntityFrameworkCore.DesignerlessMigrations.csproj`, `src/Moberg.EntityFrameworkCore.DesignerlessMigrations.Npgsql/Moberg.EntityFrameworkCore.DesignerlessMigrations.Npgsql.csproj`.
 
