@@ -4,7 +4,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-version="${DESIGNERLESS_SAMPLE_VERSION:-10.0.0-local.$(date +%Y%m%d%H%M%S)}"
+version="${DESIGNERLESS_SAMPLE_VERSION:-11.0.0-local.$(date +%Y%m%d%H%M%S)}"
 
 echo "Packing $version"
 dotnet pack "$repo_root/DesignerlessMigrations.slnx" -c Release -o "$repo_root/artifacts/packages" -p:Version="$version"

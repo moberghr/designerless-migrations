@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Query;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure.Internal;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Migrations;
 
@@ -18,11 +19,13 @@ public class DesignerlessNpgsqlMigrationsSqlGenerator : NpgsqlMigrationsSqlGener
     /// <summary>Initializes a new instance of the <see cref="DesignerlessNpgsqlMigrationsSqlGenerator"/> class.</summary>
     /// <param name="dependencies">EF's SQL generator dependencies.</param>
     /// <param name="npgsqlSingletonOptions">Npgsql's singleton options.</param>
+    /// <param name="querySqlGeneratorFactory">EF's query SQL generator factory, used by Npgsql for JSON expressions.</param>
 #pragma warning disable EF1001 // NpgsqlMigrationsSqlGenerator's constructor takes this internal options type; versions follow Npgsql majors.
     public DesignerlessNpgsqlMigrationsSqlGenerator(
         MigrationsSqlGeneratorDependencies dependencies,
-        INpgsqlSingletonOptions npgsqlSingletonOptions)
-        : base(dependencies, npgsqlSingletonOptions)
+        INpgsqlSingletonOptions npgsqlSingletonOptions,
+        IQuerySqlGeneratorFactory querySqlGeneratorFactory)
+        : base(dependencies, npgsqlSingletonOptions, querySqlGeneratorFactory)
     {
     }
 #pragma warning restore EF1001

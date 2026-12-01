@@ -12,7 +12,7 @@ You reference the package and that's it: no extra tool, and no design-time proje
 | [`Moberg.EntityFrameworkCore.DesignerlessMigrations`](https://www.nuget.org/packages/Moberg.EntityFrameworkCore.DesignerlessMigrations) | design time (development dependency) | Scaffolder picked up by `dotnet ef` automatically. Safe `migrations remove`. Convention checks for tests. Never published with your app. |
 | [`Moberg.EntityFrameworkCore.DesignerlessMigrations.Npgsql`](https://www.nuget.org/packages/Moberg.EntityFrameworkCore.DesignerlessMigrations.Npgsql) | runtime | `UseDesignerlessMigrations()`: makes migrations without a Designer file generate the same SQL as with one. |
 
-Package versions follow EF Core majors: **10.x is for EF Core 10** (`net10.0`, Npgsql.EntityFrameworkCore.PostgreSQL 10). Only the major is tied to EF: minor and patch are this project's own (`10.0.1` is a fix to these packages, not a build for EF 10.0.1), and every 10.x release works with any EF Core 10 patch from 10.0.2 on.
+Package versions follow EF Core majors: **11.x is for EF Core 11** (`net11.0`, Npgsql.EntityFrameworkCore.PostgreSQL 11) and **10.x is for EF Core 10** (`net10.0`, Npgsql.EntityFrameworkCore.PostgreSQL 10). Only the major is tied to EF: minor and patch are this project's own (`11.0.1` is a fix to these packages, not a build for EF 11.0.1). Every 11.x release works with any EF Core 11 patch, and every 10.x release with any EF Core 10 patch from 10.0.2 on.
 
 ## Quick start: a new project
 
@@ -27,11 +27,11 @@ Or add them to the `.csproj` by hand. The design package keeps `PrivateAssets` s
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="Moberg.EntityFrameworkCore.DesignerlessMigrations" Version="10.0.0">
+  <PackageReference Include="Moberg.EntityFrameworkCore.DesignerlessMigrations" Version="11.0.0">
     <PrivateAssets>all</PrivateAssets>
     <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
   </PackageReference>
-  <PackageReference Include="Moberg.EntityFrameworkCore.DesignerlessMigrations.Npgsql" Version="10.0.0" />
+  <PackageReference Include="Moberg.EntityFrameworkCore.DesignerlessMigrations.Npgsql" Version="11.0.0" />
 </ItemGroup>
 ```
 
@@ -67,7 +67,7 @@ public partial class Initial : Migration
 **4. Add the convention test** (recommended). Reference the design package from your test project with a plain reference. The `dotnet add package` form shown in [Setup details](#setup-details) leaves out compile assets, so the test couldn't call it:
 
 ```xml
-<PackageReference Include="Moberg.EntityFrameworkCore.DesignerlessMigrations" Version="10.0.0" />
+<PackageReference Include="Moberg.EntityFrameworkCore.DesignerlessMigrations" Version="11.0.0" />
 ```
 
 ```csharp
@@ -130,6 +130,8 @@ There is no Designer file to rebuild the previous snapshot from, so the snapshot
 - **The migration is applied** and `--force` isn't given. This is the same as EF. With `--force` the migration is reverted through its `Down()` first.
 - **git isn't on PATH, or the project isn't in a git work tree.** The error tells you what to do by hand: revert the migration if it's applied, delete the migration file, and restore the snapshot from your version control.
 
+`--offline` (EF Core 11) skips the database entirely: the applied check is not run, nothing is reverted, and a warning says so. Every other refusal above still applies. As in EF, `--offline` can't be combined with `--force`.
+
 Removing through the API with `dryRun: true` never touches the database; it only reports what it would revert.
 
 ## Setup details
@@ -137,7 +139,7 @@ Removing through the API with `dryRun: true` never touches the database; it only
 - **The startup project must reference the design package,** as with `Microsoft.EntityFrameworkCore.Design`. The package's `build/*.props` adds `[assembly: DesignTimeServicesReference(...)]` to that project, and `dotnet ef` reads it from the startup assembly. The attribute lives in `Microsoft.EntityFrameworkCore`, so nothing extra is needed to compile it, and at runtime it is only a string. `dotnet add package` writes it like this:
 
   ```xml
-  <PackageReference Include="Moberg.EntityFrameworkCore.DesignerlessMigrations" Version="10.0.0">
+  <PackageReference Include="Moberg.EntityFrameworkCore.DesignerlessMigrations" Version="11.0.0">
     <PrivateAssets>all</PrivateAssets>
     <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
   </PackageReference>
@@ -193,7 +195,7 @@ eng/test-samples.sh                                  # packs a unique version, t
 - `tests/*.EndToEnd.Tests`: packs both packages and copies `samples/NpgsqlSample` into a temporary git repository. It then runs the real `dotnet ef` (add, remove and its guards, script), `dotnet publish`, and the converter.
 - `samples/`: a standalone consumer that references the packages by version.
 
-To release, publish a GitHub release tagged with the version (e.g. `v10.0.1`). [`release.yml`](.github/workflows/release.yml) builds, tests, packs under that version and pushes to nuget.org with trusted publishing.
+To release, publish a GitHub release tagged with the version (e.g. `v11.0.1`). [`release.yml`](.github/workflows/release.yml) builds, tests, packs under that version and pushes to nuget.org with trusted publishing.
 
 ## License
 

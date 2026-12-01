@@ -83,7 +83,8 @@ public class DesignerlessMigrationsScaffolder : MigrationsScaffolder
         string? rootNamespace,
         bool force,
         string? language,
-        bool dryRun)
+        bool dryRun,
+        bool offline)
     {
         var modelSnapshot = Dependencies.MigrationsAssembly.ModelSnapshot
             ?? throw new OperationException("No model snapshot found in the migrations assembly.");
@@ -109,7 +110,15 @@ public class DesignerlessMigrationsScaffolder : MigrationsScaffolder
         // Resolve the snapshot before touching the database, so a git problem fails before anything is reverted.
         var snapshotContent = GitModelSnapshot.GetContentBefore(migrationFile, snapshotFile);
 
-        RevertIfApplied(migrationId, previousMigrationId, force, dryRun);
+        if (offline)
+        {
+            // dotnet ef rejects --offline with --force, so this never skips a requested revert.
+            ReportWarning($"Offline: not checking whether '{migrationId}' is applied to the database.");
+        }
+        else
+        {
+            RevertIfApplied(migrationId, previousMigrationId, force, dryRun);
+        }
 
         ReportInformation($"Removing migration '{migrationId}' and restoring the model snapshot from git.");
 

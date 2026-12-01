@@ -30,4 +30,4 @@ paths:
 - When a guard refuses, it refuses before changing anything: snapshot resolution happens before the database check, and both before any file write. Evidence: `DesignerlessMigrationsScaffolder.RemoveMigration`.
 
 ## §2.6 Dependency floors
-- [ENFORCED] Library dependencies sit at the lowest version without known vulnerabilities (EF Design and Relational 10.0.2, Npgsql 10.0.0); tests raise them with `VersionOverride="$(EfCoreTestVersion)"` / `$(NpgsqlEfCoreTestVersion)`. Evidence: `Directory.Packages.props`.
+- [ENFORCED] Library dependencies sit at the lowest version without known vulnerabilities (EF Design and Relational 11.0.0, Npgsql 11.0.0); tests raise them with `VersionOverride="$(EfCoreTestVersion)"` / `$(NpgsqlEfCoreTestVersion)`. Evidence: `Directory.Packages.props`.

@@ -97,6 +97,25 @@ public class DotnetEfTests(EndToEndFixture fixture)
     }
 
     [Fact]
+    public async Task MigrationsRemove_WhenOffline_ThenRestoresRepositoryWithoutConnecting()
+    {
+        var workspace = await SampleWorkspace.CreateAsync(fixture);
+        workspace.AddTagEntity();
+        await workspace.CommitAllAsync("add Tag entity");
+        (await workspace.EfAsync("migrations", "add", "AddTags")).ShouldSucceed();
+        var migrationId = Path.GetFileNameWithoutExtension(workspace.MigrationFiles("_AddTags").ShouldHaveSingleItem());
+        (await workspace.EfAsync("database", "update")).ShouldSucceed();
+
+        // Nothing listens on port 1, so any connection attempt would fail the command.
+        var result = await workspace.EfAsync(
+            "migrations", "remove", "--offline", "--connection", "Host=127.0.0.1;Port=1;Timeout=1");
+
+        result.ShouldSucceed();
+        (await workspace.GitStatusAsync()).ShouldBeEmpty();
+        (await AppliedMigrationsAsync(workspace)).ShouldContain(migrationId);
+    }
+
+    [Fact]
     public async Task MigrationsScript_WhenMigrationOnlyChangesNullability_ThenDoesNotAlterColumnType()
     {
         var workspace = await SampleWorkspace.CreateAsync(fixture);

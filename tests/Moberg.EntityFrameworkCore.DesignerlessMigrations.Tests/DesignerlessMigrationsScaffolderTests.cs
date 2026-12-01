@@ -64,7 +64,8 @@ public sealed partial class DesignerlessMigrationsScaffolderTests : IDisposable
         migration.MigrationCode.ShouldContain($"[Migration(\"{migration.MigrationId}\")]");
         migration.MigrationCode.ShouldContain("using Moberg.EntityFrameworkCore.DesignerlessMigrations.Tests.Fixture;");
         migration.MigrationCode.ShouldContain("using Microsoft.EntityFrameworkCore.Infrastructure;");
-        migration.MigrationCode.ShouldContain("public partial class ScaffolderTest : Migration");
+        // EF 11 names the class after the full migration id.
+        migration.MigrationCode.ShouldContain($"public partial class _{migration.MigrationId} : Migration");
     }
 
     [Fact]

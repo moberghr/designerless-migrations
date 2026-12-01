@@ -19,7 +19,7 @@ public sealed partial class DesignerlessMigrationsScaffolderTests
         var migrator = new Mock<IMigrator>();
         var (scaffolder, migrationFile) = Arrange(repo, migrator, applied: false);
 
-        var files = scaffolder.RemoveMigration(repo.Root, "App", force: false, language: null, dryRun: false);
+        var files = scaffolder.RemoveMigration(repo.Root, "App", force: false, language: null, dryRun: false, offline: false);
 
         File.Exists(migrationFile).ShouldBeFalse();
         File.ReadAllText(repo.SnapshotFile).ShouldBe("model before");
@@ -36,7 +36,7 @@ public sealed partial class DesignerlessMigrationsScaffolderTests
         var (scaffolder, migrationFile) = Arrange(repo, migrator, applied: true);
 
         var exception = Should.Throw<OperationException>(
-            () => scaffolder.RemoveMigration(repo.Root, "App", force: false, language: null, dryRun: false));
+            () => scaffolder.RemoveMigration(repo.Root, "App", force: false, language: null, dryRun: false, offline: false));
 
         exception.Message.ShouldContain("already been applied");
         File.Exists(migrationFile).ShouldBeTrue();
@@ -51,7 +51,7 @@ public sealed partial class DesignerlessMigrationsScaffolderTests
         var migrator = new Mock<IMigrator>();
         var (scaffolder, migrationFile) = Arrange(repo, migrator, applied: true);
 
-        scaffolder.RemoveMigration(repo.Root, "App", force: true, language: null, dryRun: true);
+        scaffolder.RemoveMigration(repo.Root, "App", force: true, language: null, dryRun: true, offline: false);
 
         migrator.Verify(x => x.Migrate(It.IsAny<string?>()), Times.Never);
         File.Exists(migrationFile).ShouldBeTrue();
@@ -65,7 +65,7 @@ public sealed partial class DesignerlessMigrationsScaffolderTests
         var migrator = new Mock<IMigrator>();
         var (scaffolder, migrationFile) = Arrange(repo, migrator, applied: true);
 
-        scaffolder.RemoveMigration(repo.Root, "App", force: true, language: null, dryRun: false);
+        scaffolder.RemoveMigration(repo.Root, "App", force: true, language: null, dryRun: false, offline: false);
 
         migrator.Verify(x => x.Migrate(PreviousMigrationId), Times.Once);
         File.Exists(migrationFile).ShouldBeFalse();
@@ -81,8 +81,24 @@ public sealed partial class DesignerlessMigrationsScaffolderTests
         history.Setup(x => x.GetAppliedMigrations()).Throws(new InvalidOperationException("connection refused"));
         var (scaffolder, migrationFile) = Arrange(repo, migrator, history);
 
-        scaffolder.RemoveMigration(repo.Root, "App", force: true, language: null, dryRun: false);
+        scaffolder.RemoveMigration(repo.Root, "App", force: true, language: null, dryRun: false, offline: false);
 
+        migrator.Verify(x => x.Migrate(It.IsAny<string?>()), Times.Never);
+        File.Exists(migrationFile).ShouldBeFalse();
+        File.ReadAllText(repo.SnapshotFile).ShouldBe("model before");
+    }
+
+    [Fact]
+    public void RemoveMigration_WhenOffline_ThenRemovesWithoutCheckingDatabase()
+    {
+        using var repo = new TempGitRepository();
+        var migrator = new Mock<IMigrator>();
+        var history = new Mock<IHistoryRepository>();
+        var (scaffolder, migrationFile) = Arrange(repo, migrator, history);
+
+        scaffolder.RemoveMigration(repo.Root, "App", force: false, language: null, dryRun: false, offline: true);
+
+        history.Verify(x => x.GetAppliedMigrations(), Times.Never);
         migrator.Verify(x => x.Migrate(It.IsAny<string?>()), Times.Never);
         File.Exists(migrationFile).ShouldBeFalse();
         File.ReadAllText(repo.SnapshotFile).ShouldBe("model before");
@@ -95,7 +111,7 @@ public sealed partial class DesignerlessMigrationsScaffolderTests
         byte[] before = [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes("// model before\r\nclass X { }\r\n")];
         var (scaffolder, _) = Arrange(repo, new Mock<IMigrator>(), applied: false, snapshotBefore: before);
 
-        scaffolder.RemoveMigration(repo.Root, "App", force: false, language: null, dryRun: false);
+        scaffolder.RemoveMigration(repo.Root, "App", force: false, language: null, dryRun: false, offline: false);
 
         File.ReadAllBytes(repo.SnapshotFile).ShouldBe(before);
     }
@@ -109,7 +125,7 @@ public sealed partial class DesignerlessMigrationsScaffolderTests
         var newer = repo.AddMigration("20260303000000_NotYetBuilt");
 
         var exception = Should.Throw<OperationException>(
-            () => scaffolder.RemoveMigration(repo.Root, "App", force: false, language: null, dryRun: false));
+            () => scaffolder.RemoveMigration(repo.Root, "App", force: false, language: null, dryRun: false, offline: false));
 
         exception.Message.ShouldContain("20260303000000_NotYetBuilt.cs");
         File.Exists(migrationFile).ShouldBeTrue();
@@ -129,7 +145,7 @@ public sealed partial class DesignerlessMigrationsScaffolderTests
         var scaffolder = CreateScaffolder(migrator, history);
 
         var exception = Should.Throw<OperationException>(
-            () => scaffolder.RemoveMigration(notARepo.Root, "App", force: true, language: null, dryRun: false));
+            () => scaffolder.RemoveMigration(notARepo.Root, "App", force: true, language: null, dryRun: false, offline: false));
 
         exception.Message.ShouldContain("not inside a git work tree");
         File.Exists(migrationFile).ShouldBeTrue();
@@ -146,7 +162,7 @@ public sealed partial class DesignerlessMigrationsScaffolderTests
         var designerFile = Path.Combine(repo.MigrationsDirectory, NewestMigrationId + ".Designer.cs");
         File.WriteAllText(designerFile, "// leftover");
 
-        var files = scaffolder.RemoveMigration(repo.Root, "App", force: false, language: null, dryRun: false);
+        var files = scaffolder.RemoveMigration(repo.Root, "App", force: false, language: null, dryRun: false, offline: false);
 
         File.Exists(designerFile).ShouldBeFalse();
         files.MetadataFile.ShouldBe(designerFile);
@@ -163,7 +179,7 @@ public sealed partial class DesignerlessMigrationsScaffolderTests
         var history = new Mock<IHistoryRepository>();
         history
             .Setup(x => x.GetAppliedMigrations())
-            .Returns(applied ? [new HistoryRow(PreviousMigrationId, "10.0.15"), new HistoryRow(NewestMigrationId, "10.0.15")] : []);
+            .Returns(applied ? [new HistoryRow(PreviousMigrationId, "11.0.0"), new HistoryRow(NewestMigrationId, "11.0.0")] : []);
 
         return Arrange(repo, migrator, history, snapshotBefore);
     }
