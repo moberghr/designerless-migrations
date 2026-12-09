@@ -91,9 +91,11 @@ public static class MigrationConventions
         var migration = (Migration)Activator.CreateInstance(migrationType)!;
         migration.ActiveProvider = providerName;
 
-        var operations = declaresDown
-            ? migration.UpOperations.Select(x => ("Up", x)).Concat(migration.DownOperations.Select(x => ("Down", x)))
-            : migration.UpOperations.Select(x => ("Up", x));
+        var operations = migration.UpOperations.Select(x => ("Up", x));
+        if (declaresDown && TryGetDownOperations(migration) is { } downOperations)
+        {
+            operations = operations.Concat(downOperations.Select(x => ("Down", x)));
+        }
 
         foreach (var (method, operation) in operations)
         {
@@ -115,6 +117,19 @@ public static class MigrationConventions
                     MigrationConventionRule.DataOperationWithoutColumnTypes,
                     $"{migrationType.Name}.{method}: {description} without a Designer model EF cannot look the types up.");
             }
+        }
+    }
+
+    // A Down() that throws NotSupportedException is deliberately irreversible, as EF's own base Down() is: nothing to check.
+    private static IReadOnlyList<MigrationOperation>? TryGetDownOperations(Migration migration)
+    {
+        try
+        {
+            return migration.DownOperations;
+        }
+        catch (NotSupportedException)
+        {
+            return null;
         }
     }
 }
