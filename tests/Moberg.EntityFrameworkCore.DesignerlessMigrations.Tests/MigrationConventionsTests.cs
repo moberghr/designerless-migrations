@@ -27,6 +27,7 @@ public class MigrationConventionsTests
                 (nameof(DataWithoutTypes), MigrationConventionRule.DataOperationWithoutColumnTypes),
                 (nameof(DownDataWithoutTypes), MigrationConventionRule.DeclaresDown),
                 (nameof(DownDataWithoutTypes), MigrationConventionRule.DataOperationWithoutColumnTypes),
+                (nameof(IrreversibleDown), MigrationConventionRule.DeclaresDown),
                 (nameof(OnlyDbContextAttributed), MigrationConventionRule.NotDiscovered),
                 (nameof(Unattributed), MigrationConventionRule.NotDiscovered),
                 (nameof(WithDesigner), MigrationConventionRule.HasDesignerFile),
@@ -44,6 +45,16 @@ public class MigrationConventionsTests
 
         result.ShouldNotContain(x => x.Rule == MigrationConventionRule.DeclaresDown);
         result.ShouldContain(x => x.MigrationType == typeof(DownDataWithoutTypes) && x.Rule == MigrationConventionRule.DataOperationWithoutColumnTypes);
+    }
+
+    [Fact]
+    public void FindViolations_WhenDownThrowsNotSupported_ThenSkipsItsDataOperations()
+    {
+        using var context = ConventionsContext.Create();
+
+        var result = MigrationConventions.FindViolations(context, new MigrationConventionOptions { AllowDown = true });
+
+        result.ShouldNotContain(x => x.MigrationType == typeof(IrreversibleDown));
     }
 
     [Fact]
