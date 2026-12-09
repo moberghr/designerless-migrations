@@ -90,6 +90,17 @@ public class DownDataWithoutTypes : Migration
         migrationBuilder.DeleteData(table: "currencies", keyColumn: "code", keyValue: "XXX");
 }
 
+// Forward-only by design: Down() refuses with NotSupportedException, so it has no operations to check.
+[DbContext(typeof(ConventionsContext))]
+[Migration("20260109000000_IrreversibleDown")]
+public class IrreversibleDown : Migration
+{
+    protected override void Up(MigrationBuilder migrationBuilder) => migrationBuilder.Sql("SELECT 1");
+
+    protected override void Down(MigrationBuilder migrationBuilder) =>
+        throw new NotSupportedException("Reverting this migration would lose data.");
+}
+
 // Belongs to another context: none of ConventionsContext's business, even though it declares Down().
 [DbContext(typeof(OtherContext))]
 [Migration("20260108000000_OtherContextMigration")]

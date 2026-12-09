@@ -100,7 +100,7 @@ The test doesn't connect to a database. [`samples/NpgsqlSample`](samples/NpgsqlS
 | `DeclaresDown` | The migration declares `Down()` and `AllowDown` is off. |
 | `DataOperationWithoutColumnTypes` | `InsertData`, `UpdateData` or `DeleteData` lacks column types. Without a model, EF throws when the migration is **applied**, i.e. at deploy time. |
 
-Options: `new MigrationConventionOptions { AllowDown = true }` for projects that keep `Down()`. `RequireDataOperationColumnTypes = false` turns off the data-operation check, which builds each migration's operations (no database involved).
+Options: `new MigrationConventionOptions { AllowDown = true }` for projects that keep `Down()`. `RequireDataOperationColumnTypes = false` turns off the data-operation check, which builds each migration's operations (no database involved). A `Down()` that throws `NotSupportedException` counts as deliberately irreversible, so its operations are not checked.
 
 ## Workflow
 
